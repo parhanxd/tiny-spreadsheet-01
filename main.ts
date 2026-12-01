@@ -7,8 +7,9 @@ const TOK=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$
 let L,q;
 function parse(src){
   L=[];
-  const ts=[];let m,i=TOK.lastIndex=0;
-  while(TOK.lastIndex<src.length&&(m=TOK.exec(src)))ts.push(m);
+  const ts=[];let m,i=TOK.lastIndex=0,p=0;
+  while(p<src.length&&(TOK.lastIndex=p,m=TOK.exec(src)))ts.push(m),p=TOK.lastIndex;
+  if(src.slice(p).trim()||!ts.length)return['l',VE];
   const op=v=>ts[i]?.[5]===v;
   const bin=(n,o)=>()=>{let a=n();while(o.includes(ts[i]?.[5]))a=['b',ts[i++][5],a,n()];return a;};
   const prim=()=>{
@@ -29,10 +30,10 @@ function parse(src){
     }
     const e=cmp();return i++,e;
   };
-  const un=()=>op('-')?['b','-',['l',0],(i++,un())]:op('+')?(i++,un()):prim();
-  const pct=()=>{let a=un();while(op('%'))a=['b','/',a,['l',100]],i++;return a;};
+  const un=()=>op('-')?['u',(i++,un())]:op('+')?(i++,un()):prim();
+  const pct=()=>{let a=un();while(op('%'))a=['p',a],i++;return a;};
   const cmp=bin(bin(bin(bin(bin(pct,'^'),'*/'),'+-'),'&'),'<=<>=');
-  return cmp();
+  return(q=cmp(),i<ts.length?['l',VE]:q);
 }
 const NT=/^\s*([+-]?(\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
 const N=v=>typeof v=='number'?v:v==null?0:E(v)?v:typeof v=='boolean'?+v:(q=NT.exec(v))?+q[1]/(q[3]?100:1):VE;
@@ -45,11 +46,11 @@ const Q=(a,b)=>{
   const x=R(a),y=R(b);
   if(x!==y)return x<y?-1:1;
   if(x===1)return(a=a.toLowerCase())<(b=b.toLowerCase())?-1:a>b?1:0;
-  return Math.sign(+a-+b);
+  return Math.sign(+a-+b)||0;
 };
 const ST=(a,b)=>a!=null&&b!=null&&!E(a)&&!E(b)&&R(a)===R(b);
 const fin=x=>isFinite(x)?x:UE;
-const f=v=>E(v)?v.e:typeof v=='boolean'?v?'TRUE':'FALSE':typeof v=='string'?JSON.stringify(v):''+(v||0);
+const f=v=>E(v)?v.e:typeof v=='boolean'?v?'TRUE':'FALSE':typeof v=='string'?JSON.stringify(v):''+(v===0?0:v);
 function w(text){
   const cells={};
   for(const line of text.split('\n')){
@@ -147,7 +148,7 @@ function w(text){
       const[y,m,d]=p;
       if(y<1900||y>9999)return UE;
       const s=Date.UTC(y,m-1,d)/864e5+25569;
-      return s>=61&&s<=2958465?s:UE;
+      return s!==s?s:s>=61&&s<=2958465?s:UE;
     },
     YEAR:a=>P(a,0),
     MONTH:a=>P(a,1),
@@ -155,7 +156,7 @@ function w(text){
   };
   function V(n){
     const k=n[0];
-    return k==='b'?b(n[1],V(n[2]),V(n[3])):k==='l'?n[1]:k==='g'?n[5]?g(n[1],n[2]):VE:k==='m'?NE:(F[n[1]]||(_=>NE))(n[2]);
+    return k==='b'?b(n[1],V(n[2]),V(n[3])):k==='u'||k==='p'?(q=N(V(n[1])),E(q)?q:k==='u'?q&&-q:q/100):k==='l'?n[1]:k==='g'?n[5]?g(n[1],n[2]):VE:k==='m'?NE:(F[n[1]]||(_=>NE))(n[2]);
   }
   function b(o,a,b){
     if(o==='&'){const s=T(a);if(E(s))return s;const t=T(b);return E(t)?t:s+t;}
