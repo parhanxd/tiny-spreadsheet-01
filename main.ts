@@ -34,8 +34,8 @@ function parse(src){
   const cmp=bin(bin(bin(bin(bin(pct,'^'),'*/'),'+-'),'&'),'<=<>=');
   return cmp();
 }
-const NT=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
-const N=v=>typeof v=='number'?v:v==null?0:E(v)?v:typeof v=='boolean'?+v:(q=NT.exec(v))?+q[1]/(q[2]?100:1):VE;
+const NT=/^\s*([+-]?(\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
+const N=v=>typeof v=='number'?v:v==null?0:E(v)?v:typeof v=='boolean'?+v:(q=NT.exec(v))?+q[1]/(q[3]?100:1):VE;
 const T=v=>typeof v=='string'?v:v==null?'':E(v)?v:typeof v=='boolean'?v?'TRUE':'FALSE':`${+v.toPrecision(15)}`;
 const B=v=>typeof v=='boolean'?v:E(v)?v:v==null?0:typeof v=='number'?v:({TRUE:1,FALSE:0})[v.toUpperCase()]??VE;
 const R=v=>typeof v=='number'?0:typeof v=='string'?1:2;
@@ -77,7 +77,7 @@ function w(text){
     if(!a.length||a.length>2)return VE;
     const t=T(V(a[0]));
     if(E(t))return t;
-    const n=a.length===2?W(a[1]):1;
+    const n=W(a[1]||['l',1]);
     if(E(n))return n;
     if(n<0)return VE;
     return l?t.slice(0,n):n?t.slice(-n):'';
@@ -88,7 +88,7 @@ function w(text){
     if(E(n))return n;
     if((n=Math.floor(n))<61||n>2958465)return UE;
     const d=new Date((n-25569)*864e5);
-    return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()][k];
+    return d['getUTC'+['FullYear','Month','Date'][k]]()+(k===1);
   };
   const F={
     SUM:a=>Y(a,x=>fin(M(x))),
@@ -109,7 +109,7 @@ function w(text){
       if(E(ap))return ap;
       if(col<1)return VE;
       if(col>y[3]-y[1]+1)return RE;
-      const k=K(v,C(y[1],y[2],y[1],y[4]),ap?1:0);
+      const k=K(v,C(y[1],y[2],y[1],y[4]),+!!ap);
       if(k<0)return AE;
       return g(y[1]+col-1,y[2]+k);
     },
