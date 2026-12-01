@@ -29,8 +29,8 @@ function parse(src){
     }
     const e=cmp();return i++,e;
   };
-  const un=()=>op('-')||op('+')?ts[i++][5]==='-'?['b','-',['l',0],un()]:un():prim();
-  const pct=()=>{let a=un();for(;op('%');i++)a=['b','/',a,['l',100]];return a;};
+  const un=()=>op('-')?['b','-',['l',0],(i++,un())]:op('+')?(i++,un()):prim();
+  const pct=()=>{let a=un();while(op('%'))a=['b','/',a,['l',100]],i++;return a;};
   const cmp=bin(bin(bin(bin(bin(pct,'^'),'*/'),'+-'),'&'),'<=<>=');
   return cmp();
 }
@@ -68,8 +68,8 @@ function w(text){
     return!x?null:!x.f?x.v:G.has(x)?CE:x.v??(x.v=V(x.a)??0);
   };
   const C=(a,b,c,d)=>{const o=[];for(let r=b;r<=d;r++)for(let k=a;k<=c;k++)o.push(g(k,r));return o;};
-  const U=a=>{const o=[];for(const n of a)for(const v of n[0]==='g'?C(n[1],n[2],n[3],n[4]):[N(V(n))]){if(E(v))return v;if(typeof v=='number')o.push(v);}return o;};
-  const K=(v,l,t)=>{let j=-1;for(let k=0;k<l.length;k++){const x=l[k];if(ST(x,v)){const o=Q(x,v);if(!t){if(!o)return k;}else if(t>0?o<=0:o>=0)j=k;else break;}}return j;};
+  const U=a=>{const o=[];for(const n of a)for(const v of n[0]==='g'?C(n[1],n[2],n[3],n[4]):[N(V(n))]){if(E(v))return v;typeof v=='number'&&o.push(v);}return o;};
+  const K=(v,l,t)=>{let j=-1,k=0;for(const x of l){if(ST(x,v)){const o=Q(x,v);if(!t){if(!o)return k;}else if(t>0?o<=0:o>=0)j=k;else break;}k++}return j;};
   const W=a=>{const v=N(V(a));return E(v)?v:Math.trunc(v);};
   const M=x=>x.reduce((s,v)=>s+v,0);
   const Y=(a,j)=>{const x=U(a);return E(x)?x:j(x);};
@@ -95,7 +95,7 @@ function w(text){
     AVERAGE:a=>Y(a,x=>x.length?fin(M(x)/x.length):DE),
     MIN:a=>Y(a,x=>x.length?Math.min(...x):0),
     MAX:a=>Y(a,x=>x.length?Math.max(...x):0),
-    COUNT:a=>{let n=0;for(const x of a){if(x[0]==='g'){for(const v of C(x[1],x[2],x[3],x[4]))if(typeof v=='number')n++;}else{const v=V(x);if(typeof v=='number'||typeof v=='boolean'||typeof v=='string'&&!E(N(v)))n++;}}return n;},
+    COUNT:a=>{let n=0;for(const x of a){if(x[0]==='g'){for(const v of C(x[1],x[2],x[3],x[4]))typeof v=='number'&&n++;}else{const v=V(x);(typeof v=='number'||typeof v=='boolean'||typeof v=='string'&&!E(N(v)))&&n++;}}return n;},
     IF:a=>{if(a.length<2||a.length>3)return VE;const c=B(V(a[0]));if(E(c))return c;return c?V(a[1]):a[2]?V(a[2]):false;},
     VLOOKUP:a=>{
       if(a.length<3||a.length>4)return VE;
