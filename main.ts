@@ -33,7 +33,7 @@ function parse(src){
   const un=()=>op('-')?['u',(i++,un())]:op('+')?(i++,un()):prim();
   const pct=()=>{let a=un();while(op('%'))a=['p',a],i++;return a;};
   const cmp=bin(bin(bin(bin(bin(pct,'^'),'*/'),'+-'),'&'),'<=<>=');
-  return(q=cmp(),i<ts.length?['l',VE]:q);
+  try{return(q=cmp(),i<ts.length?['l',VE]:q)}catch{return['l',VE]}
 }
 const NT=/^\s*([+-]?(\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
 const N=v=>typeof v=='number'?v:v==null?0:E(v)?v:typeof v=='boolean'?+v:(q=NT.exec(v))?+q[1]/(q[3]?100:1):VE;
