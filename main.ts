@@ -18,7 +18,7 @@ throw 0};
 const un=()=>{let a=is('-')||is('+')?['u',t[i++][1],un()]:prim();while(is('%')){i++;a=['p',a]}return a};
 let r=pr(1);if(t[i])throw 0;return r}
 const cv=s=>s[0]=="'"?s.slice(1):s=='TRUE'||s=='FALSE'?s[0]=='T':/^-?\d+(\.\d+)?$/.test(s)?+s:s;
-const wb=t=>{let a=[];for(let l of t.split('\n')){if(!l)continue;let q=l.split('\t'),r=q[0];a.push({ref:r,c:r.charCodeAt(0)-64,r:+r.slice(1),content:q[1]})}return a}
+const wb=t=>{let a=[];for(let l of t.split('\n')){if(!l)continue;let[r,s]=l.split('\t'),z=cc(r);a.push({ref:r,c:z[0],r:z[1],content:s})}return a}
 const fin=x=>isFinite(x)?x:UE,ad=(a,b)=>a+b;
 const toN=v=>{if(typeof v!='string')return v==null?0:isE(v)?v:typeof v=='number'?v:+v;let m=NT.exec(v);return m?+m[1]/(m[2]?100:1):VE}
 const toT=v=>typeof v=='number'?''+ +v.toPrecision(15):typeof v=='string'?v:v==null?'':isE(v)?v:v?'TRUE':'FALSE';
@@ -79,5 +79,5 @@ if(x==0)return y==0?UE:y<0?DE:y!=y?UE:0;let p=x**y;return p==p?fin(p):UE}
 return[val,fs];
 }
 const fmt=v=>isE(v)?v.e:typeof v=='number'?''+v:typeof v=='boolean'?v?'TRUE':'FALSE':typeof v=='string'?JSON.stringify(v):'0';
-const e=process.env,I=e.MAKEFUN_INPUT_DIR,O=e.MAKEFUN_OUTPUT_DIR;
-for(let id of f.readdirSync(I)){let cs=wb(f.readFileSync(I+'/'+id+'/workbook.txt','utf8')),S=sheet(cs),o=S[1].map(x=>x.ref+'\t'+fmt(S[0](x.c,x.r)));f.mkdirSync(O+'/'+id,{recursive:true});f.writeFileSync(O+'/'+id+'/values.txt',o.join('\n')+'\n')}
+const e=process.env,I=e.MAKEFUN_INPUT_DIR??'/input',O=e.MAKEFUN_OUTPUT_DIR??'/output';
+for(let id of f.readdirSync(I)){let d='/'+id,cs=wb(f.readFileSync(I+d+'/workbook.txt','utf8')),S=sheet(cs),o=S[1].map(x=>x.ref+'\t'+fmt(S[0](x.c,x.r)));f.mkdirSync(O+d,{recursive:!0});f.writeFileSync(O+d+'/values.txt',o.join('\n')+'\n')}
